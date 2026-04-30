@@ -1,0 +1,12 @@
+.env
+.astro/
+target/
+dbt_packages/
+logs/
+.DS_Store
+__pycache__/
+*.pyc
+minio_data/
+echo "__pycache__/"
+echo "*.pyc"__pycache__/
+*.pyc

@@ -1,0 +1,31 @@
+name: 'weather_project'
+version: '1.0.0'
+config-version: 2
+profile: 'weather_project'
+
+on-run-start:
+  - >
+    DROP TABLE IF EXISTS minio_weather.raw_weather; -- Удаляем старую версию с ошибкой
+  - >
+    CREATE TABLE IF NOT EXISTS minio_weather.raw_weather (
+        _file_body String -- Оставляем ТОЛЬКО одну колонку для контента
+    )
+    ENGINE = S3(
+        'http://minio:9005/weather-data/bronze/**/*.json',
+        '{{ env_var("S3_KEY") }}',
+        '{{ env_var("S3_SECRET") }}',
+        'JSONAsString'
+    )
+
+models:
+  weather_project:
+    # Настройки для слоя Staging (Bronze -> Silver)
+    staging:
+      +materialized: view
+    # Настройки для слоя Intermediate/Silver (Очистка)
+    silver:
+      +materialized: table
+    # Настройки для слоя Marts/Gold (Витрины)
+    marts:
+      +materialized: table
+

@@ -1,0 +1,55 @@
+services:
+  # 1. Пробрасываем папку dbt в Airflow, чтобы файлы не исчезали
+  scheduler:
+    volumes:
+      - ./dbt:/usr/local/airflow/dbt
+    networks:
+      - airflow_net
+
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    ports:
+      - "9001:9001"
+      - "9005:9005"
+    volumes:
+      - ./minio_data:/data
+    environment:
+      MINIO_ROOT_USER: ${S3_KEY:-admin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET:-password}
+    env_file:
+      - .env
+    command: server /data --console-address ":9001" --address ":9005"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - airflow_net
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: clickhouse
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    environment:
+      - CLICKHOUSE_USER=${CH_USER:-admin}
+      - CLICKHOUSE_PASSWORD=${CH_PASS:-password}
+    env_file:
+      - .env
+    volumes:
+      - ./init-clickhouse.sql:/docker-entrypoint-initdb.d/init-db.sql
+      - ./ch_config/storage.xml:/etc/clickhouse-server/config.d/storage.xml
+    deploy:
+      resources:
+        limits:
+          memory: 2G # Оставляем 1G, чтобы не падал при парсинге
+    networks:
+      - airflow_net
+
+networks:
+  airflow_net:
+    external:
+      name: weather-elt-project_d9c635_airflow
+

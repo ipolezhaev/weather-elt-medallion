@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: weather_cleaned
+    description: "Слой Истина: Очищенные и дедуплицированные данные"
+    columns:
+      - name: city
+        tests:
+          - not_null
+      - name: observation_time
+        tests:
+          - not_null
+          # ГЛАВНЫЙ ТЕСТ: проверяем, что дедупликация сработала
+          - unique:
+              config:
+                # В ClickHouse уникальность проверяем по комбинации полей
+                # Для этого теста dbt создаст запрос с конкатенацией или проверкой группы
+                column_name: "city || '-' || CAST(observation_time AS String)"
+
+      - name: temp
+        tests:
+          - not_null

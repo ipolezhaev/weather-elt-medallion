@@ -1,0 +1,25 @@
+<clickhouse>
+    <storage_configuration>
+        <disks>
+            <minio_disk>
+                <type>s3</type>
+                <!-- Use the 9005 port we discovered today -->
+                <endpoint>http://minio:9005/weather/tiered/</endpoint>
+                <access_key_id>admin</access_key_id>
+                <secret_access_key>password</secret_access_key>
+            </minio_disk>
+        </disks>
+        <policies>
+            <weather_tiered_policy>
+                <volumes>
+                    <hot>
+                        <disk>default</disk>
+                    </hot>
+                    <cold>
+                        <disk>minio_disk</disk>
+                    </cold>
+                </volumes>
+            </weather_tiered_policy>
+        </policies>
+    </storage_configuration>
+</clickhouse>

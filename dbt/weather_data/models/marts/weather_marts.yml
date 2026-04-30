@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: weather_report
+    description: "Слой Ценность: Ежедневный аналитический отчет"
+    columns:
+      - name: report_date
+        tests:
+          - not_null
+      - name: avg_temp
+        tests:
+          - not_null

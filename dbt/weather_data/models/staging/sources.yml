@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: minio_weather
+    database: minio_weather
+    tables:
+      - name: raw_weather
+
+models:
+  - name: stg_weather
+    description: "Слой Зеркало: извлечение данных из сырого JSON"
+    columns:
+      - name: city
+        description: "Название города"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Dubai', 'Moscow', 'Singapore'] # dbt 1.11+ ожидает это так
+
+      - name: temperature
+        description: "Температура в градусах Цельсия"
+        tests:
+          - not_null
+
+      - name: observation_time
+        description: "Время замера погоды"
+        tests:
+          - not_null

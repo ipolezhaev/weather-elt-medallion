@@ -1,0 +1,5 @@
+astronomer-cosmos
+dbt-clickhouse
+apache-airflow-providers-http
+boto3
+botocore

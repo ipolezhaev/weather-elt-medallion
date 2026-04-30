@@ -1,0 +1,22 @@
+weather_project:
+  target: local  # По умолчанию dbt на Маке будет использовать этот профиль
+  outputs:
+    local:
+      type: clickhouse
+      host: localhost  # VS Code будет стучаться сюда
+      port: 8123
+      user: "{{ env_var('CH_USER') }}"
+      password: "{{ env_var('CH_PASS') }}"
+      database: weather_analytics
+      schema: weather_analytics
+      secure: False
+
+    dev:
+      type: clickhouse
+      host: clickhouse  # Это остается для Airflow (внутри контейнера)
+      port: 8123
+      user: "{{ env_var('CH_USER') }}"
+      password: "{{ env_var('CH_PASS') }}"
+      database: weather_analytics
+      schema: weather_analytics
+      secure: False
